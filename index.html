@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Celebrate it!</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Press+Start+2P&family=Tangerine:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Arial', sans-serif;
+      height: 100vh;
+      overflow: hidden;
+      display: flex; justify-content: center; align-items: center; flex-direction: column;
+      background-color: #f8f8f8;
+      position: relative;
+    }
+
+    .container { text-align: center; z-index: 2; }
+    input, select, button {
+      padding: 10px 15px; font-size: 1rem; border: none;
+      border-radius: 8px; margin: 5px; outline: none;
+    }
+    input, select { background-color: #fff; border: 1px solid #ddd; }
+    button { background-color: #2d3250; color: #fff; cursor: pointer; transition: background 0.3s ease; }
+    button:hover { background-color: #f9b17a; color: #2d3250; }
+
+    #messageContainer { position: relative; width: 100%; text-align: center; z-index: 2; }
+
+    .message {
+      font-size: 2.5rem;
+      color: white;
+      white-space: pre-line;
+      position: relative;
+      z-index: 2;
+    }
+
+    .birthdayMessage {
+      position: absolute;
+      white-space: nowrap;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 2rem;
+      color: #fff;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: moveRightToLeft 10s linear infinite;
+    }
+
+    @keyframes moveRightToLeft {
+      0% { left: 100%; }
+      100% { left: -100%; }
+    }
+
+    .ribbon {
+      position: absolute;
+      width: 10px; height: 30px;
+      top: -50px;
+      opacity: 0.8;
+      z-index: 1;
+      border-radius: 3px;
+    }
+
+    .heart {
+      position: absolute;
+      width: 20px; height: 20px;
+      background-color: #ff4d6d;
+      transform: rotate(-45deg);
+      bottom: -30px;
+      z-index: 1;
+    }
+    .heart::before,
+    .heart::after {
+      content: "";
+      position: absolute;
+      width: 20px; height: 20px;
+      background-color: #ff4d6d;
+      border-radius: 50%;
+    }
+    .heart::before { top: -10px; left: 0; }
+    .heart::after { top: 0; left: 10px; }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="formContainer">
+    <h1>Make Your Celebration ✨</h1>
+    <input type="text" id="nameInput" placeholder="Enter your name" />
+    <select id="occasionSelect">
+      <option value="">Select occasion</option>
+      <option value="graduation">🎓 Graduation</option>
+      <option value="birthday">🎂 Birthday</option>
+      <option value="love">❤️ Love</option>
+    </select>
+    <button onclick="generate()">Let's go!</button>
+  </div>
+
+  <div id="messageContainer" class="hidden">
+    <h1 id="message" class="message"></h1>
+  </div>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    const nameInput = document.getElementById("nameInput");
+    const occasionSelect = document.getElementById("occasionSelect");
+    const message = document.getElementById("message");
+    const formContainer = document.getElementById("formContainer");
+    const messageContainer = document.getElementById("messageContainer");
+
+    let ribbonInterval, heartInterval;
+
+    function generate() {
+      const name = nameInput.value.trim();
+      const occasion = occasionSelect.value;
+
+      if (!name || !occasion) {
+        alert("Please enter your name and select an occasion!");
+        return;
+      }
+
+      formContainer.classList.add("hidden");
+      messageContainer.classList.remove("hidden");
+      document.querySelectorAll('.ribbon, .heart, .birthdayMessage').forEach(e => e.remove());
+
+      clearInterval(ribbonInterval);
+      clearInterval(heartInterval);
+
+      if (occasion === "graduation") {
+        document.body.style.background = "#010b19";
+        message.style.fontFamily = "'Pacifico', cursive";
+        message.style.color = "#FFD700";
+        message.textContent = `Congrats ${name}, you did it! 🎓`;
+        startConfetti();
+
+      } else if (occasion === "birthday") {
+        document.body.style.background = "#010b19";
+        message.style.display = "none"; 
+        startRibbons();
+        showBirthdayText(name);
+
+      } else if (occasion === "love") {
+        document.body.style.background = "#ffcad4";
+        message.style.fontFamily = "'Tangerine', cursive";
+        message.style.color = "#b3003b";
+        message.style.fontSize = "2.2rem";
+        message.style.display = "block";
+        message.textContent = `Dear ${name},\nI have so so so much love for you in my heart that it doesn't fit.\nLove you endlessly.`;
+        startHearts();
+      }
+    }
+
+    function startRibbons() {
+      const colors = ['#FFD700', '#f9b17a', '#FF4D6D', '#f76b8a', '#676f9d'];
+      ribbonInterval = setInterval(() => {
+        let ribbon = document.createElement("div");
+        ribbon.classList.add("ribbon");
+        ribbon.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        ribbon.style.left = Math.random() * window.innerWidth + "px";
+        document.body.appendChild(ribbon);
+
+        gsap.to(ribbon, {
+          y: window.innerHeight + 50,
+          rotation: Math.random() * 360,
+          duration: 4 + Math.random() * 2,
+          ease: "power1.out",
+          onComplete: () => ribbon.remove()
+        });
+      }, 150);
+    }
+
+    function showBirthdayText(name) {
+      let birthdayText = document.createElement("div");
+      birthdayText.classList.add("birthdayMessage");
+      birthdayText.textContent = `Happy Birthday ${name}!`;
+      document.body.appendChild(birthdayText);
+    }
+
+    function startHearts() {
+      heartInterval = setInterval(() => {
+        let heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        document.body.appendChild(heart);
+
+        gsap.to(heart, {
+          y: -150,
+          rotation: Math.random() * 360,
+          duration: 5 + Math.random() * 3,
+          opacity: 0,
+          ease: "power1.out",
+          onComplete: () => heart.remove()
+        });
+      }, 300);
+    }
+
+    function startConfetti() {
+      const colors = ['#FFD700', '#f9b17a', '#676f9d', '#FF4D6D', '#f76b8a'];
+      setInterval(() => {
+        confetti({
+          particleCount: 6,
+          angle: Math.random() * 60 + 60,
+          spread: 55,
+          origin: { x: Math.random(), y: 1 },
+          colors: colors,
+          gravity: 0.6
+        });
+      }, 200);
+    }
+
+  </script>
+</body>
+</html>
